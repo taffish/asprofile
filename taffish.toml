@@ -1,0 +1,46 @@
+[package]
+name = "asprofile"
+kind = "tool"
+version = "b-1.0.4"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/asprofile"
+
+[command]
+name = "taf-asprofile"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/asprofile:b-1.0.4-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[meta]
+domain = "bio"
+categories = ["transcriptomics", "rna-seq", "alternative-splicing"]
+keywords = ["asprofile", "alternative-splicing", "gtf", "transcripts", "fpkm"]
+description = "Extract, summarize and compare alternative splicing events from assembled transcript annotations with ASprofile."
+
+[upstream]
+name = "ASprofile"
+type = "official"
+homepage = "https://ccb.jhu.edu/software/ASprofile/"
+release_url = "https://ccb.jhu.edu/software/ASprofile/"
+downloads = "https://ccb.jhu.edu/software/ASprofile/ASprofile.tar.gz"
+version = "b-1.0.4"
+license = "GPL-2.0-or-later"
+citation = "Florea L, Song L, Salzberg SL. F1000Research 2013, 2:188."
+doi = "10.12688/f1000research.2-188.v2"
+pmid = "24555089"
+
+[smoke]
+backend = "docker"
+timeout = 60
+exist = ["extract-as", "extract-as-fpkm", "summarize_as.pl", "collect_fpkm.pl", "perl"]
+test = ["test \"$(head -n 1 /usr/local/share/asprofile/CHANGELOG)\" = '11.15.13 v. b-1.0.4' && test -s /usr/local/share/asprofile/GPL-2 && perl -c /usr/local/bin/summarize_as.pl && perl -c /usr/local/bin/collect_fpkm.pl", "set -eu; for p in extract-as extract-as-fpkm; do rc=0; msg=$(\"$p\" 2>&1) || rc=$?; test \"$rc\" = 1; case \"$msg\" in *\"txptgtf genome_hdrs\"*) ;; *) exit 1;; esac; done", "set -eu; d=$(mktemp -d /tmp/taf-asprofile.XXXXXXXX); cd \"$d\"; printf '>c\\n' > h; for t in 20 25; do for x in \"10 $t\" \"50 80\"; do set -- $x; printf 'c\\ts\\texon\\t%s\\t%s\\t.\\t+\\t.\\tgene_id \"g\"; transcript_id \"tx%s\"; FPKM \"2\";\\n' \"$1\" \"$2\" \"$t\"; done; done > t.gtf; extract-as t.gtf h > events; grep -q '^#event_id' events; test \"$(grep -c 'TSS' events)\" = 2; summarize_as.pl t.gtf events -p result; test \"$(grep -c 'TSS' result.as.nr)\" = 2; test \"$(cut -f3 result.as.summary | tail -n 1)\" = 2", "set -eu; d=$(mktemp -d /tmp/taf-asprofile.XXXXXXXX); cd \"$d\"; for set in a b; do printf 'event_id\\tevent_type\\tgene_id\\tchrom\\tevent_start\\tevent_end\\tevent_pattern\\tstrand\\tfpkm\\n1\\tTSS\\tg\\tc\\t10\\t20\\t20\\t+\\t2\\n' > \"$set.fpkm\"; done; collect_fpkm.pl a,b -s fpkm > out; test \"$(tail -n 1 out | cut -f12-14)\" = \"$(printf 'b:1.000000\\ta-b:0\\t2')\""]

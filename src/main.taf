@@ -1,0 +1,2 @@
+<taf-app:container:ghcr.io/taffish/asprofile:b-1.0.4-r1>
+extract-as ::*ARGV*::
