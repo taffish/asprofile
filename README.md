@@ -1,12 +1,41 @@
-# ASprofile for TAFFISH
+# ASprofile
 
-This package runs [ASprofile b-1.0.4](https://ccb.jhu.edu/software/ASprofile/) through one launcher. The four upstream programs read local text files. They extract alternative splicing events from transcript annotations, build a catalog, report FPKM values and compare samples.
+ASprofile identifies alternative splicing events in assembled transcript annotations and compares them across samples.
+
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `asprofile` · `b-1.0.4-r1` · [Upstream](https://ccb.jhu.edu/software/ASprofile/) · [TAFFISH Hub](https://taffish.github.io/en/apps/asprofile/b-1.0.4-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
+
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
 
 > **Protect your files before running either Perl script.** Both scripts can delete unrelated files even when they finish successfully. Use a new disposable directory containing only trusted copies, no links and no files named after event IDs, sample labels or numeric ratios. Keep originals and backups outside it. For collection use labels such as `a,b` with local files `a.fpkm` and `b.fpkm`. Never put paths in the labels. A container can see mounted host files, including your home.
 
-## Install and run
+```sh
+taf update
+taf install asprofile b-1.0.4-r1
+```
 
-After this version is indexed, install it with TAFFISH and select the exact command to pin it.
+## Quick Start
+
+In a fresh directory, use copies of `t.gtf` and the matching FASTA header file `h`. Check for explicit `FPKM` on each transcript’s first exon and keep `events` unused.
+
+```sh
+taf-asprofile-vb-1.0.4-r1 extract-as t.gtf h > events
+```
+
+Check `events` for a header and 16 tab-separated fields per event. Check the exit status and warnings as well.
+
+## Usage
+
+### Install and run
+
+Install this release with TAFFISH and use the versioned command to pin it.
 
 ```sh
 taf install asprofile b-1.0.4-r1
@@ -20,7 +49,7 @@ Always name the executable before positional inputs. A filename in command posit
 
 TAFFISH Core 0.13.0 joins manual arguments as shell text. A filename with spaces can split into several arguments even if quoted in your shell. Use simple names without spaces or shell metacharacters. Inspect the generated command with `--compile extract-as t.gtf h`.
 
-### Files and examples
+#### Files and examples
 
 Copy your inputs to a clean working directory visible to the container. Put consecutive exon rows for each transcript in tab-separated GTF files. Use consistent gene identifiers across samples. Include quoted `gene_id` and `transcript_id` attributes. Verify that the first exon row of every transcript includes an explicit `FPKM` before using values from either C program. Keep identifiers short. The header file `h` can contain just the corresponding FASTA header lines beginning with `>`, one per chromosome. No sequence is required. Use trusted, well-formed records.
 
@@ -37,7 +66,8 @@ Run each example separately with fresh output names. Inspect status, diagnostics
 
 The Perl scripts retain their original names and shebangs. They are executable on PATH. The published guide uses abbreviated names for some scripts. Use the names in the table.
 
-## Upstream limitations and recovery
+<details>
+<summary>Upstream limitations and recovery</summary>
 
 * **Missing FPKM.** If the first exon row of a transcript lacks `FPKM`, `extract-as` (column 15) and `extract-as-fpkm` (column 9) can silently reuse a previous value. Discard suspect numbers and rerun with verified inputs.
 * **Reference coverage.** If the reference GTF lacks records for a query chromosome, `extract-as -r` can exit 0 and write 16 fields under a 19-field header. If a mapped reference ID is missing on that chromosome, the program can also fail an assertion and exit nonzero. Check chromosome coverage, mapped IDs and every row width. Discard failed output and rerun with matching files.
@@ -52,7 +82,33 @@ The Perl scripts retain their original names and shebangs. They are executable o
 
 After any failure, leave the suspect files aside and start over with new copies in an empty directory. If a name collision occurred, restore affected files from backup. For the six main modes above with simple filenames, the launcher reproduced the upstream diagnostics, side effects and exit codes.
 
-## Platforms and local checks
+</details>
+
+### TAFFISH help
+
+```sh
+taf-asprofile-vb-1.0.4-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/asprofile/b-1.0.4-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+Group consecutive GTF exon rows by transcript. The matching header file needs only one FASTA header line per chromosome. Keep copies in a disposable directory: the Perl scripts can delete unrelated files, even on success.
+
+## Technical Details
+
+Release: [vb-1.0.4-r1](https://github.com/taffish/asprofile/tree/vb-1.0.4-r1) · [Package manifest](https://github.com/taffish/asprofile/blob/d84d5250b76522f7fdad3e6bea1acd9faf2a0bcc/taffish.toml) · Image: `ghcr.io/taffish/asprofile:b-1.0.4-r1`
+
+<details>
+<summary>Package overview</summary>
+
+This package runs [ASprofile b-1.0.4](https://ccb.jhu.edu/software/ASprofile/) through one launcher. The four upstream programs read local text files. They extract alternative splicing events from transcript annotations, build a catalog, report FPKM values and compare samples.
+
+</details>
+
+<details>
+<summary>Platforms and local checks</summary>
 
 | Native Linux image | Backends exercised | Scope |
 | --- | --- | --- |
@@ -63,7 +119,15 @@ Choose an installed backend with `TAFFISH_CONTAINER_BACKEND=docker`, `podman` or
 
 The local checks used TAFFISH 0.13.0, fresh offline smoke commands, separate read-only non-root checks for Docker and Podman, and paired direct and launcher runs with small synthetic text records. These are software regression tests. No biological interpretation or production dataset validation is implied.
 
-## Source, license and citation
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: GPL-2.0-or-later.
+
+### Source, license and citation
 
 The image `ghcr.io/taffish/asprofile:b-1.0.4-r1` uses the [official archive](https://ccb.jhu.edu/software/ASprofile/ASprofile.tar.gz), SHA-256 `d65107aeaf55aaa3ef9d11c2a26052edd4c69fb8b6a3524d6e390a15c55c8879`. The directory and first CHANGELOG entry identify b-1.0.4. The programs have no separate version switch. Release 1 identifies this packaging revision.
 
@@ -72,3 +136,7 @@ The [Dockerfile](docker/Dockerfile) uses the upstream makefile to compile both C
 [Apache-2.0](LICENSE) applies to the TAFFISH packaging. ASprofile is copyright Liliana Florea and distributed under GPL-2.0-or-later. See the packaged COPYRIGHT and source notices. Debian package notices are under `/usr/share/doc`.
 
 Florea L, Song L, Salzberg SL. [Thousands of exon skipping events differentiate among splicing patterns in sixteen human tissues](https://pubmed.ncbi.nlm.nih.gov/24555089/). F1000Research 2013, 2:188. The [project page](https://ccb.jhu.edu/software/ASprofile/) cites [version 1](https://doi.org/10.12688/f1000research.2-188.v1). PubMed indexes [version 2](https://doi.org/10.12688/f1000research.2-188.v2).
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
