@@ -8,6 +8,17 @@ ASprofile identifies alternative splicing events in assembled transcript annotat
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+ASprofile b-1.0.4 includes four commands. Name the program after the launcher.
+
+- **Splicing events** — `extract-as` is the default. `summarize_as.pl` summarizes events.
+- **Expression** — `extract-as-fpkm` extracts event expression and `collect_fpkm.pl` combines tables.
+
+**Both Perl scripts can delete unrelated files even on success.** Use a fresh disposable directory with copies of inputs only. Event IDs, set labels and numeric values can match filenames.
+
+On ARM64, `extract-as-fpkm` can fail on valid input even when it writes plausible output. The same tests passed on native Linux amd64.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
